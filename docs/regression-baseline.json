@@ -1,0 +1,169 @@
+{
+  "workbookVersion": "1.1",
+  "generatedAt": "2026-11-22T05:28:59.021Z",
+  "cases": [
+    {
+      "name": "1-dentist-120mq-1visit",
+      "input": {
+        "service": "uffici",
+        "mq": 120,
+        "visitsPerWeek": 1
+      },
+      "output": {
+        "ok": true,
+        "errors": [],
+        "prezzoIntervento": 240,
+        "passaggi": 4,
+        "imponibilePrimaSconto": 960,
+        "scontoTier": 0,
+        "imponibileTier": 960,
+        "scontoExtra": 0,
+        "imponibile": 960,
+        "iva": 211.2,
+        "totale": 1171.2,
+        "listinoVersion": "1.1",
+        "visitsPerWeek": 1
+      }
+    },
+    {
+      "name": "2-insurance-300mq-2visits-5pct",
+      "input": {
+        "service": "uffici",
+        "mq": 300,
+        "visitsPerWeek": 2,
+        "extraDiscount": 5
+      },
+      "output": {
+        "ok": true,
+        "errors": [],
+        "prezzoIntervento": 600,
+        "passaggi": 8,
+        "imponibilePrimaSconto": 4800,
+        "scontoTier": 5,
+        "imponibileTier": 4560,
+        "scontoExtra": 5,
+        "imponibile": 4332,
+        "iva": 953.04,
+        "totale": 5285.04,
+        "listinoVersion": "1.1",
+        "visitsPerWeek": 2
+      }
+    },
+    {
+      "name": "3-small-office-25mq-1visit",
+      "input": {
+        "service": "uffici",
+        "mq": 25,
+        "visitsPerWeek": 1
+      },
+      "output": {
+        "ok": true,
+        "errors": [],
+        "prezzoIntervento": 60,
+        "passaggi": 4,
+        "imponibilePrimaSconto": 240,
+        "scontoTier": 0,
+        "imponibileTier": 240,
+        "scontoExtra": 0,
+        "imponibile": 240,
+        "iva": 52.8,
+        "totale": 292.8,
+        "listinoVersion": "1.1",
+        "visitsPerWeek": 1
+      }
+    },
+    {
+      "name": "4-post-construction-90mq",
+      "input": {
+        "service": "fine_lavori",
+        "mq": 90
+      },
+      "output": {
+        "ok": true,
+        "errors": [],
+        "prezzoIntervento": 342,
+        "passaggi": 1,
+        "imponibilePrimaSconto": 342,
+        "scontoTier": 0,
+        "imponibileTier": 342,
+        "scontoExtra": 0,
+        "imponibile": 342,
+        "iva": 75.24,
+        "totale": 417.24,
+        "listinoVersion": "1.1"
+      }
+    },
+    {
+      "name": "5-logistics-500mq-5visits-10pct",
+      "input": {
+        "service": "uffici",
+        "mq": 500,
+        "visitsPerWeek": 5,
+        "extraDiscount": 10
+      },
+      "output": {
+        "ok": true,
+        "errors": [],
+        "prezzoIntervento": 1000,
+        "passaggi": 20,
+        "imponibilePrimaSconto": 20000,
+        "scontoTier": 10,
+        "imponibileTier": 18000,
+        "scontoExtra": 10,
+        "imponibile": 16200,
+        "iva": 3564,
+        "totale": 19764,
+        "listinoVersion": "1.1",
+        "visitsPerWeek": 5
+      }
+    },
+    {
+      "name": "6-office-100mq-3visits-5pct",
+      "input": {
+        "service": "uffici",
+        "mq": 100,
+        "visitsPerWeek": 3,
+        "extraDiscount": 5
+      },
+      "output": {
+        "ok": true,
+        "errors": [],
+        "prezzoIntervento": 200,
+        "passaggi": 12,
+        "imponibilePrimaSconto": 2400,
+        "scontoTier": 5,
+        "imponibileTier": 2280,
+        "scontoExtra": 5,
+        "imponibile": 2166,
+        "iva": 476.52,
+        "totale": 2642.52,
+        "listinoVersion": "1.1",
+        "visitsPerWeek": 3
+      }
+    },
+    {
+      "name": "7-office-100mq-3visits-5pct-10pct-extra",
+      "input": {
+        "service": "uffici",
+        "mq": 100,
+        "visitsPerWeek": 3,
+        "extraDiscount": 15
+      },
+      "output": {
+        "ok": true,
+        "errors": [],
+        "prezzoIntervento": 200,
+        "passaggi": 12,
+        "imponibilePrimaSconto": 2400,
+        "scontoTier": 5,
+        "imponibileTier": 2280,
+        "scontoExtra": 15,
+        "imponibile": 1938,
+        "iva": 426.36,
+        "totale": 2364.36,
+        "listinoVersion": "1.1",
+        "visitsPerWeek": 3
+      }
+    }
+  ]
+}

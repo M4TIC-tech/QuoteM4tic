@@ -1,0 +1,101 @@
+// Loads config/active.json and its referenced files. Paths are resolved from the repo root, not process CWD.
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO_ROOT = path.resolve(fileURLToPath(new URL("../../../", import.meta.url)));
+
+export interface InputCellSpec {
+  sheet: string;
+  cell: string;
+}
+
+export interface OutputCellSpec {
+  sheet: string;
+  cell: string;
+}
+
+export interface LlmConfig {
+  provider: string;
+  model: string;
+}
+
+export interface ActiveConfig {
+  vertical: string;
+  name: string;
+  workbookPath: string;
+  documentTemplate: string;
+  extractionPrompt: string;
+  extractionSchema: string;
+  llm: LlmConfig;
+  inputCells: Record<string, InputCellSpec>;
+  outputCells: Record<string, OutputCellSpec>;
+}
+
+export interface ExtractionFieldValue {
+  code: string;
+  label: string;
+  visitsPerWeekRule?: string;
+}
+
+export interface ExtractionField {
+  name: string;
+  type: string;
+  required: boolean;
+  nullable: boolean;
+  min?: number;
+  max?: number;
+  integer?: boolean;
+  values?: ExtractionFieldValue[];
+  items?: { type: string; values?: Array<{ code: string; label: string }> };
+}
+
+export interface ExtractionSchema {
+  fields: ExtractionField[];
+}
+
+function configPath(relativePath: string): string {
+  return path.join(REPO_ROOT, "config", relativePath);
+}
+
+async function readConfigJson(relativePath: string): Promise<unknown> {
+  const label = `config/${relativePath}`;
+  let contents: string;
+  try {
+    contents = await readFile(configPath(relativePath), "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      throw new Error(`${label} non trovato. Verifica la struttura del repository.`);
+    }
+    throw error;
+  }
+
+  try {
+    return JSON.parse(contents) as unknown;
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      throw new Error(`${label} non valido: ${error.message}.`);
+    }
+    throw error;
+  }
+}
+
+export async function loadActiveConfig(): Promise<ActiveConfig> {
+  return (await readConfigJson("active.json")) as ActiveConfig;
+}
+
+export async function loadExtractionSchema(active: ActiveConfig): Promise<ExtractionSchema> {
+  return (await readConfigJson(active.extractionSchema)) as ExtractionSchema;
+}
+
+export function resolveWorkbookPath(active: ActiveConfig): string {
+  return configPath(active.workbookPath);
+}
+
+export function resolveExtractionPromptPath(active: ActiveConfig): string {
+  return configPath(active.extractionPrompt);
+}
+
+export function resolveDocumentTemplatePath(active: ActiveConfig): string {
+  return configPath(active.documentTemplate);
+}

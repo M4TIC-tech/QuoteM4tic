@@ -1,12 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { access, mkdir, open, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { basename, dirname, join } from "node:path";
+import { copyFile, mkdir, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { CalculateQuoteInput, CalculateQuoteOutput } from "@quotem4tic/core";
 import { checkAndUpdateVersion } from "@quotem4tic/core/listino-versioning";
 import ExcelJS from "exceljs";
 import { ZodError } from "zod";
 import { recalcWorkbook } from "./libreoffice.js";
-import { getArchivioPath, getWorkbookPath } from "./paths.js";
+import { loadActiveConfig, loadExtractionSchema, resolveWorkbookPath } from "./config.js";
 
 // Il contratto MCP usa codici stabili, mentre le formule Excel leggono le
 // etichette esatte del menu a tendina in Richiesta!A2.
@@ -31,52 +32,6 @@ function readListinoVersion(workbook: ExcelJS.Workbook): string {
   return value;
 }
 
-async function readVersionedTemplate(template: string): Promise<ExcelJS.Workbook> {
-  const lockPath = `${template}.version.lock`;
-  const lock = await open(lockPath, "wx").catch((error: NodeJS.ErrnoException) => {
-    if (error.code === "EEXIST") throw new Error("Il listino è in aggiornamento. Riprova tra poco.");
-    throw error;
-  });
-  const temporary = join(dirname(template), `.${randomUUID()}.xlsx`);
-  try {
-    const original = await readFile(template);
-    const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(Uint8Array.from(original).buffer);
-    const needsBaseline = !worksheet(workbook, "Listino").getCell("F2").value;
-    const update = checkAndUpdateVersion(workbook);
-    if (needsBaseline || update.changed) {
-      const filename = basename(template);
-      const editorLocks = [`~$${filename}`, `.~lock.${filename}#`];
-      for (const editorLock of editorLocks) {
-        const editing = await access(join(dirname(template), editorLock)).then(() => true, (error: NodeJS.ErrnoException) => {
-          if (error.code === "ENOENT") return false;
-          throw error;
-        });
-        if (editing) throw new Error("Salva e chiudi il file Excel prima di aggiornare il listino.");
-      }
-      await writeFile(temporary, Buffer.from(await workbook.xlsx.writeBuffer()), { flag: "wx" });
-      if (!(await readFile(template)).equals(original)) {
-        throw new Error("Il file Excel è cambiato durante l'aggiornamento. Riprova.");
-      }
-      await rename(temporary, template);
-    }
-    return workbook;
-  } finally {
-    try {
-      await rm(temporary, { force: true });
-    } finally {
-      await lock.close();
-      await rm(lockPath);
-    }
-  }
-}
-
-async function readTemplateListinoVersion(): Promise<string> {
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.readFile(getWorkbookPath());
-  return readListinoVersion(workbook);
-}
-
 function readResult(sheet: ExcelJS.Worksheet, address: string, field: string): ExcelJS.CellValue {
   const cell = sheet.getCell(address);
   if (!cell.formula || cell.result === undefined || cell.result === null) {
@@ -95,6 +50,30 @@ function readNumber(sheet: ExcelJS.Worksheet, address: string, field: string): n
 }
 
 export async function calculateQuote(input: CalculateQuoteInput): Promise<CalculateQuoteOutput> {
+  const active = await loadActiveConfig();
+  const templatePath = resolveWorkbookPath(active);
+  if (!(await stat(templatePath, { throwIfNoEntry: false }))?.isFile()) {
+    throw new Error("Template workbook non trovato: " + templatePath);
+  }
+
+  const sessionDir = join(tmpdir(), "quotem4tic-" + randomUUID());
+  const sessionPath = join(sessionDir, "workbook.xlsx");
+  try {
+    await mkdir(sessionDir, { recursive: true });
+    await copyFile(templatePath, sessionPath);
+    return await calculateSession(input, sessionPath);
+  } finally {
+    try {
+      await rm(sessionDir, { recursive: true, force: true });
+    } catch {
+      // Cleanup is best effort so it cannot mask the calculation result.
+    }
+  }
+}
+
+async function calculateSession(input: CalculateQuoteInput, sessionPath: string): Promise<CalculateQuoteOutput> {
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile(sessionPath);
   let request: CalculateQuoteInput;
   try {
     request = CalculateQuoteInput.parse(input);
@@ -105,7 +84,7 @@ export async function calculateQuote(input: CalculateQuoteInput): Promise<Calcul
       errors: error.issues.map(({ path, message }) =>
         `DATO MANCANTE O NON VALIDO: ${path.join(".") || "input"} (${message})`,
       ),
-      listinoVersion: await readTemplateListinoVersion(),
+      listinoVersion: readListinoVersion(workbook),
     };
   }
 
@@ -113,15 +92,10 @@ export async function calculateQuote(input: CalculateQuoteInput): Promise<Calcul
     return {
       ok: false,
       errors: ["DATO MANCANTE: visite/settimana (obbligatorio per uffici e negozi)"],
-      listinoVersion: await readTemplateListinoVersion(),
+      listinoVersion: readListinoVersion(workbook),
     };
   }
 
-  const template = getWorkbookPath();
-  const sessions = join(getArchivioPath(), "sessions");
-  await mkdir(sessions, { recursive: true });
-  const session = join(sessions, `${randomUUID()}.xlsx`);
-  const workbook = await readVersionedTemplate(template);
   const { version: listinoVersion } = checkAndUpdateVersion(workbook);
   const richieste = worksheet(workbook, "Richiesta");
   richieste.getCell("A2").value = serviceLabels[request.service];
@@ -140,11 +114,11 @@ export async function calculateQuote(input: CalculateQuoteInput): Promise<Calcul
       }
     }));
   }
-  await workbook.xlsx.writeFile(session);
+  await workbook.xlsx.writeFile(sessionPath);
 
-  await recalcWorkbook(session);
+  await recalcWorkbook(sessionPath);
   const recalculated = new ExcelJS.Workbook();
-  await recalculated.xlsx.readFile(session);
+  await recalculated.xlsx.readFile(sessionPath);
   const recalculatedVersion = checkAndUpdateVersion(recalculated);
   if (recalculatedVersion.changed || recalculatedVersion.version !== listinoVersion) {
     throw new Error("La versione del listino è cambiata durante il ricalcolo.");

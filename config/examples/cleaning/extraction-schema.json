@@ -7,7 +7,7 @@
       "nullable": true,
       "values": [
         { "code": "uffici",      "label": "Uffici e negozi" },
-        { "code": "fine_lavori", "label": "Pulizia di fine lavori", "visitsPerWeekRule": "forceOne" }
+        { "code": "fine_lavori", "label": "Pulizia di fine lavori", "visitsPerWeekRule": "notApplicable" }
       ]
     },
     {

@@ -7,15 +7,7 @@ import { checkAndUpdateVersion } from "@quotem4tic/core/listino-versioning";
 import ExcelJS from "exceljs";
 import { ZodError } from "zod";
 import { recalcWorkbook } from "./libreoffice.js";
-import { loadActiveConfig, loadExtractionSchema, resolveWorkbookPath } from "./config.js";
-
-// Il contratto MCP usa codici stabili, mentre le formule Excel leggono le
-// etichette esatte del menu a tendina in Richiesta!A2.
-const serviceLabels = {
-  uffici: "Uffici e negozi",
-  fine_lavori: "Pulizia di fine lavori",
-} satisfies Record<CalculateQuoteInput["service"], string>;
-
+import { type ActiveConfig, getServiceConfig, loadActiveConfig, loadExtractionSchema, resolveWorkbookPath } from "./config.js";
 
 function worksheet(workbook: ExcelJS.Workbook, name: string): ExcelJS.Worksheet {
   const sheet = workbook.getWorksheet(name);
@@ -61,7 +53,7 @@ export async function calculateQuote(input: CalculateQuoteInput): Promise<Calcul
   try {
     await mkdir(sessionDir, { recursive: true });
     await copyFile(templatePath, sessionPath);
-    return await calculateSession(input, sessionPath);
+    return await calculateSession(input, sessionPath, active);
   } finally {
     try {
       await rm(sessionDir, { recursive: true, force: true });
@@ -71,7 +63,7 @@ export async function calculateQuote(input: CalculateQuoteInput): Promise<Calcul
   }
 }
 
-async function calculateSession(input: CalculateQuoteInput, sessionPath: string): Promise<CalculateQuoteOutput> {
+async function calculateSession(input: CalculateQuoteInput, sessionPath: string, active: ActiveConfig): Promise<CalculateQuoteOutput> {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(sessionPath);
   let request: CalculateQuoteInput;
@@ -88,21 +80,29 @@ async function calculateSession(input: CalculateQuoteInput, sessionPath: string)
     };
   }
 
-  if (request.service === "uffici" && request.visitsPerWeek === undefined) {
-    return {
-      ok: false,
-      errors: ["DATO MANCANTE: visite/settimana (obbligatorio per uffici e negozi)"],
-      listinoVersion: readListinoVersion(workbook),
-    };
+  const schema = await loadExtractionSchema(active);
+  const serviceConfig = getServiceConfig(schema, request.service);
+  if (!serviceConfig) {
+    throw new Error(`Servizio "${request.service}" non trovato nello schema di estrazione.`);
   }
 
   const { version: listinoVersion } = checkAndUpdateVersion(workbook);
   const richieste = worksheet(workbook, "Richiesta");
-  richieste.getCell("A2").value = serviceLabels[request.service];
+  richieste.getCell("A2").value = serviceConfig.label;
   richieste.getCell("B2").value = request.mq;
-  // La formula Excel applica un solo passaggio per fine_lavori, qualunque sia C2.
-  const visitsPerWeek = request.service === "uffici" ? request.visitsPerWeek : undefined;
-  richieste.getCell("C2").value = visitsPerWeek ?? 1;
+  const rule = serviceConfig.visitsPerWeekRule;
+  const visitsPerWeek: number | undefined = request.visitsPerWeek;
+  if (rule === "notApplicable") {
+    if (visitsPerWeek !== undefined) {
+      throw new Error(`visitsPerWeek non applicabile per il servizio "${request.service}".`);
+    }
+    // Calcolo!C3 supplies the single intervention without a visits input.
+  } else {
+    if (visitsPerWeek === undefined) {
+      throw new Error(`visitsPerWeek obbligatorio per il servizio "${request.service}".`);
+    }
+    richieste.getCell("C2").value = visitsPerWeek;
+  }
   richieste.getCell("D2").value = request.requestedDays?.join(", ") || null;
   richieste.getCell("E2").value = request.extraDiscount ?? 0;
   // Excel può salvare risultati in cache prima che la sessione abbia i suoi input.

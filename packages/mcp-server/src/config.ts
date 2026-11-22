@@ -88,6 +88,14 @@ export async function loadExtractionSchema(active: ActiveConfig): Promise<Extrac
   return (await readConfigJson(active.extractionSchema)) as ExtractionSchema;
 }
 
+export function getServiceConfig(
+  schema: ExtractionSchema,
+  code: string,
+): ExtractionFieldValue | undefined {
+  const serviceField = schema.fields.find((f) => f.name === "service");
+  return serviceField?.values?.find((v) => v.code === code);
+}
+
 export function resolveWorkbookPath(active: ActiveConfig): string {
   return configPath(active.workbookPath);
 }

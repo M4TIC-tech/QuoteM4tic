@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
@@ -16,7 +16,8 @@ import {
 import { CalculateQuoteInput, RenderQuoteInput } from "@quotem4tic/core";
 import { z } from "zod";
 import { calculateQuote } from "./calculate-quote.js";
-import { getLibreOfficePath, getWorkbookPath } from "./paths.js";
+import { getLibreOfficePath } from "./paths.js";
+import { loadActiveConfig, resolveWorkbookPath } from "./config.js";
 import { renderQuote } from "./render-quote.js";
 
 const calculateTool: Tool = {
@@ -43,7 +44,13 @@ const extractPrompt: Prompt = {
 
 export async function startServer(): Promise<void> {
   getLibreOfficePath();
-  getWorkbookPath();
+  {
+    const active = await loadActiveConfig();
+    const workbookPath = resolveWorkbookPath(active);
+    await stat(workbookPath).catch(() => {
+      throw new Error("Workbook non trovato: " + workbookPath + ". Verifica config/active.json.");
+    });
+  }
   const extractInstructions = await readFile(new URL("../prompts/extract.md", import.meta.url), "utf8");
 
   const server = new Server(

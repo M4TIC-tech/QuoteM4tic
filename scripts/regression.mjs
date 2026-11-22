@@ -1,7 +1,6 @@
 // Case 7 keeps the specified extraDiscount: 15; workbook 1.1 returned 2364.36; the handoff expected 2253.10.
-import { copyFile, mkdir, mkdtemp, rename, rm, symlink, unlink, writeFile } from "node:fs/promises";
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -53,21 +52,7 @@ async function collect() {
 }
 
 async function main() {
-  const data = fileURLToPath(new URL("../data", import.meta.url));
-  const scratch = await mkdtemp(join(tmpdir(), "quotem4tic-regression-"));
-  let mounted = false;
-  let baseline;
-  try {
-    await copyFile(new URL("../config/examples/cleaning/workbook.xlsx", import.meta.url), join(scratch, "nitida.xlsx"));
-    // The current server resolves data relative to its entry. An exclusive junction
-    // exposes this run's copy and prevents replacement of an existing data directory.
-    await symlink(scratch, data, "junction");
-    mounted = true;
-    baseline = await collect();
-  } finally {
-    if (mounted) await unlink(data);
-    await rm(scratch, { recursive: true, force: true, maxRetries: 3 });
-  }
+  const baseline = await collect();
   const json = JSON.stringify(baseline, null, 2);
   if (!process.argv.includes("--write")) return console.log(json);
   const docs = fileURLToPath(new URL("../docs/", import.meta.url));

@@ -1,12 +1,12 @@
 {
-  "name": "preventivo-nitida",
+  "name": "quotem4tic",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "pnpm -r run build",
     "build:workbook": "node scripts/build-workbook.mjs",
     "dev:backend": "tsx packages/backend/src/index.ts",
-    "dev:webapp": "pnpm --filter @preventivo-nitida/webapp dev"
+    "dev:webapp": "pnpm --filter @quotem4tic/webapp dev"
   },
   "devDependencies": {
     "exceljs": "4.4.0",

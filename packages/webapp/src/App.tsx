@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { CalculateQuoteOutput, ExtractRequestOutput, RenderQuoteOutput } from "@preventivo-nitida/core";
-import type { CalculateQuoteInput, RenderQuoteInput, ServiceType } from "@preventivo-nitida/core";
+import { CalculateQuoteOutput, ExtractRequestOutput, RenderQuoteOutput } from "@quotem4tic/core";
+import type { CalculateQuoteInput, RenderQuoteInput, ServiceType } from "@quotem4tic/core";
 
 const steps = ["Messaggio", "Dati del preventivo", "Risultato"] as const;
 const days = [

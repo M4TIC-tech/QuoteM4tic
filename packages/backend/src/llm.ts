@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { ExtractRequestOutput } from "@preventivo-nitida/core";
+import { ExtractRequestOutput } from "@quotem4tic/core";
 import OpenAI from "openai";
 import { z } from "zod";
 

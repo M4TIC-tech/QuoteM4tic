@@ -13,7 +13,7 @@ import {
   type PromptMessage,
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
-import { CalculateQuoteInput, RenderQuoteInput } from "@preventivo-nitida/core";
+import { CalculateQuoteInput, RenderQuoteInput } from "@quotem4tic/core";
 import { z } from "zod";
 import { calculateQuote } from "./calculate-quote.js";
 import { getLibreOfficePath, getWorkbookPath } from "./paths.js";
@@ -47,7 +47,7 @@ export async function startServer(): Promise<void> {
   const extractInstructions = await readFile(new URL("../prompts/extract.md", import.meta.url), "utf8");
 
   const server = new Server(
-    { name: "preventivo-nitida", version: "0.1.0" },
+    { name: "quotem4tic", version: "0.1.0" },
     { capabilities: { tools: {}, prompts: {} } },
   );
   server.setRequestHandler(ListPromptsRequestSchema, async () => ({ prompts: [extractPrompt] }));

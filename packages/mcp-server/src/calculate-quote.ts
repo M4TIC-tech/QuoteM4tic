@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { access, mkdir, open, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import { CalculateQuoteInput, CalculateQuoteOutput } from "@preventivo-nitida/core";
-import { checkAndUpdateVersion } from "@preventivo-nitida/core/listino-versioning";
+import { CalculateQuoteInput, CalculateQuoteOutput } from "@quotem4tic/core";
+import { checkAndUpdateVersion } from "@quotem4tic/core/listino-versioning";
 import ExcelJS from "exceljs";
 import { ZodError } from "zod";
 import { recalcWorkbook } from "./libreoffice.js";

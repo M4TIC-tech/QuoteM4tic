@@ -1,5 +1,5 @@
 {
-  "name": "@preventivo-nitida/backend",
+  "name": "@quotem4tic/backend",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,7 +7,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
-    "@preventivo-nitida/core": "workspace:*",
+    "@quotem4tic/core": "workspace:*",
     "@types/cors": "2.8.19",
     "@types/express": "5.0.6",
     "cors": "2.8.6",

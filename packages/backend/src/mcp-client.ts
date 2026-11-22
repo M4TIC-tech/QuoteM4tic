@@ -7,7 +7,7 @@ import {
   CalculateQuoteOutput,
   type RenderQuoteInput,
   RenderQuoteOutput,
-} from "@preventivo-nitida/core";
+} from "@quotem4tic/core";
 import { z } from "zod";
 
 const entry = fileURLToPath(new URL("../../mcp-server/dist/index.js", import.meta.url));
@@ -18,7 +18,7 @@ export async function connectMcp() {
     throw new Error(`MCP server non raggiungibile: ${entry} mancante. Esegui pnpm build.`);
   }
 
-  const client = new Client({ name: "preventivo-nitida-backend", version: "0.1.0" });
+  const client = new Client({ name: "quotem4tic-backend", version: "0.1.0" });
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [entry],

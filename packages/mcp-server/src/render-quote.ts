@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, open, unlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { RenderQuoteInput, type QuoteData, type RenderQuoteOutput } from "@preventivo-nitida/core";
+import { RenderQuoteInput, type QuoteData, type RenderQuoteOutput } from "@quotem4tic/core";
 import PDFDocument from "pdfkit";
 import { getArchivioPath } from "./paths.js";
 

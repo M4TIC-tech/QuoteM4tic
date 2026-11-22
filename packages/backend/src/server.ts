@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import cors from "cors";
 import express, { type ErrorRequestHandler, type Express } from "express";
-import { CalculateQuoteInput, RenderQuoteInput } from "@preventivo-nitida/core";
+import { CalculateQuoteInput, RenderQuoteInput } from "@quotem4tic/core";
 import { z } from "zod";
 import { extractQuoteData } from "./llm.js";
 import type { QuoteMcpClient } from "./mcp-client.js";

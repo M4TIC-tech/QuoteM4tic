@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $url = 'http://127.0.0.1:3000'
 $timeoutSeconds = 45
-$title = 'Preventivo Nitida'
+$title = 'QuoteM4tic'
 $form = $null
 $process = $null
 $client = $null
@@ -148,7 +148,7 @@ try {
     Show-StartupError 'Il sistema non ha risposto entro 45 secondi. Riprova.'
     exit 1
 } catch {
-    Show-StartupError 'Impossibile avviare Preventivo Nitida. Contatta il supporto.'
+    Show-StartupError 'Impossibile avviare QuoteM4tic. Contatta il supporto.'
     if ($Console) { Write-Host $_.Exception.Message }
     exit 1
 } finally {

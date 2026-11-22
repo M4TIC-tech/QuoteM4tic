@@ -2,7 +2,9 @@ import { randomUUID } from "node:crypto";
 import { mkdir, open, unlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { RenderQuoteInput, type QuoteData, type RenderQuoteOutput } from "@quotem4tic/core";
+import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
+import { loadActiveConfig, resolveWorkbookPath } from "./config.js";
 import { getArchivioPath } from "./paths.js";
 
 const serviceLabels: Record<QuoteData["service"], string> = {
@@ -24,13 +26,34 @@ const localDate = new Intl.DateTimeFormat("sv-SE", {
   day: "2-digit",
 });
 
+async function readIvaRate(): Promise<number> {
+  const active = await loadActiveConfig();
+  const workbookPath = resolveWorkbookPath(active);
+  const ivaRateCell = active.outputCells.ivaRate;
+  if (!ivaRateCell) {
+    throw new Error("config/active.json manca outputCells.ivaRate.");
+  }
+
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile(workbookPath);
+  const sheet = workbook.getWorksheet(ivaRateCell.sheet);
+  if (!sheet) {
+    throw new Error(`Foglio "${ivaRateCell.sheet}" non trovato nel workbook.`);
+  }
+  const value = sheet.getCell(ivaRateCell.cell).value;
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new Error(`ivaRate non numerica in ${ivaRateCell.sheet}!${ivaRateCell.cell}.`);
+  }
+  return value;
+}
+
 function slugify(cliente: string): string {
   return cliente.normalize("NFKD").replace(/\p{M}/gu, "")
     .toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "")
     .replace(/-+/g, "-").slice(0, 72).replace(/^-|-$/g, "") || "cliente";
 }
 
-function drawQuote(document: PDFKit.PDFDocument, quote: QuoteData, cliente: string, date: string): void {
+function drawQuote(document: PDFKit.PDFDocument, quote: QuoteData, cliente: string, date: string, ivaLabel: string): void {
   const left = 54;
   const right = document.page.width - left;
   const width = right - left;
@@ -75,7 +98,7 @@ function drawQuote(document: PDFKit.PDFDocument, quote: QuoteData, cliente: stri
     ["Passaggi mensili", quantity.format(quote.passaggi)],
     ...discountRows,
     ["Imponibile netto", euros(quote.imponibile)],
-    ["IVA (22%)", euros(quote.iva)],
+    [ivaLabel, euros(quote.iva)],
   ];
   const rowHeight = 34;
   const padding = 14;
@@ -117,13 +140,15 @@ export async function renderQuote(input: RenderQuoteInput): Promise<RenderQuoteO
       ? join(getArchivioPath(), `preventivo-${slugify(cliente)}-${fileDate}-${randomUUID().slice(0, 8)}.pdf`)
       : resolve(outputPath);
 
+    const ivaRate = await readIvaRate();
+    const ivaLabel = `IVA (${(ivaRate * 100).toFixed(0)}%)`;
     const document = new PDFDocument({
       size: "A4",
       layout: "portrait",
       margin: 48,
       info: { Title: "Preventivo Nitida Servizi", Author: "Nitida Servizi srl" },
     });
-    drawQuote(document, quoteData, cliente, date);
+    drawQuote(document, quoteData, cliente, date, ivaLabel);
     document.end();
 
     // Completa il PDF in memoria e crea il file in esclusiva per evitare sovrascritture.

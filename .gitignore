@@ -7,3 +7,4 @@ data/archivio/
 .DS_Store
 ~$*
 *.lock
+data/

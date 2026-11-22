@@ -1,0 +1,19 @@
+{
+  "name": "@preventivo-nitida/mcp-server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@preventivo-nitida/core": "workspace:*",
+    "@types/pdfkit": "0.17.7",
+    "exceljs": "4.4.0",
+    "pdfkit": "0.20.2",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts"
+  }
+}

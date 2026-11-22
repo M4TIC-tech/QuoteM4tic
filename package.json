@@ -1,0 +1,18 @@
+{
+  "name": "preventivo-nitida",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "build:workbook": "node scripts/build-workbook.mjs",
+    "dev:backend": "tsx packages/backend/src/index.ts",
+    "dev:webapp": "pnpm --filter @preventivo-nitida/webapp dev"
+  },
+  "devDependencies": {
+    "exceljs": "4.4.0",
+    "tsup": "8.5.0",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "zod": "4.1.12"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@preventivo-nitida/core",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./listino-versioning": {
+      "types": "./src/lib/listino-versioning.ts",
+      "default": "./dist/lib/listino-versioning.js"
+    }
+  },
+  "dependencies": {
+    "exceljs": "4.4.0",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts src/lib/listino-versioning.ts --format esm --dts"
+  }
+}

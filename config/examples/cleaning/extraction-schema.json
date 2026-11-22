@@ -1,0 +1,67 @@
+{
+  "fields": [
+    {
+      "name": "service",
+      "type": "enum",
+      "required": true,
+      "nullable": true,
+      "values": [
+        { "code": "uffici",      "label": "Uffici e negozi" },
+        { "code": "fine_lavori", "label": "Pulizia di fine lavori", "visitsPerWeekRule": "forceOne" }
+      ]
+    },
+    {
+      "name": "mq",
+      "type": "number",
+      "required": true,
+      "nullable": true,
+      "min": 1,
+      "max": 10000,
+      "integer": true
+    },
+    {
+      "name": "visitsPerWeek",
+      "type": "integer",
+      "required": true,
+      "nullable": true,
+      "min": 1,
+      "max": 5
+    },
+    {
+      "name": "requestedDays",
+      "type": "array",
+      "required": true,
+      "nullable": true,
+      "items": {
+        "type": "enum",
+        "values": [
+          { "code": "lun", "label": "Lunedì" },
+          { "code": "mar", "label": "Martedì" },
+          { "code": "mer", "label": "Mercoledì" },
+          { "code": "gio", "label": "Giovedì" },
+          { "code": "ven", "label": "Venerdì" }
+        ]
+      }
+    },
+    {
+      "name": "clientName",
+      "type": "string",
+      "required": false,
+      "nullable": true
+    },
+    {
+      "name": "ambiguities",
+      "type": "array",
+      "required": true,
+      "nullable": false,
+      "items": { "type": "string" }
+    },
+    {
+      "name": "missingFields",
+      "type": "array",
+      "required": true,
+      "nullable": false,
+      "items": { "type": "string" }
+    }
+  ]
+}

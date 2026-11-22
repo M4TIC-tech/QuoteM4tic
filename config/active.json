@@ -1,0 +1,34 @@
+{
+  "vertical": "cleaning",
+  "name": "Cleaning Services (example)",
+  "workbookPath": "examples/cleaning/workbook.xlsx",
+  "documentTemplate": "examples/cleaning/document-template.html",
+  "extractionPrompt": "examples/cleaning/prompt.md",
+  "extractionSchema": "examples/cleaning/extraction-schema.json",
+  "llm": {
+    "provider": "groq",
+    "model": "openai/gpt-oss-20b"
+  },
+  "inputCells": {
+    "service":          { "sheet": "Richiesta", "cell": "A2" },
+    "mq":               { "sheet": "Richiesta", "cell": "B2" },
+    "visitsPerWeek":    { "sheet": "Richiesta", "cell": "C2" },
+    "requestedDays":    { "sheet": "Richiesta", "cell": "D2" },
+    "extraDiscount":    { "sheet": "Richiesta", "cell": "E2" }
+  },
+  "outputCells": {
+    "errore":                 { "sheet": "Calcolo", "cell": "F1" },
+    "prezzoIntervento":       { "sheet": "Calcolo", "cell": "C2" },
+    "passaggi":               { "sheet": "Calcolo", "cell": "C3" },
+    "imponibilePrimaSconto":  { "sheet": "Calcolo", "cell": "C4" },
+    "scontoTier":             { "sheet": "Calcolo", "cell": "C5" },
+    "imponibileTier":         { "sheet": "Calcolo", "cell": "C6" },
+    "scontoExtra":            { "sheet": "Calcolo", "cell": "C7" },
+    "imponibile":             { "sheet": "Calcolo", "cell": "C8" },
+    "iva":                    { "sheet": "Calcolo", "cell": "C9" },
+    "totale":                 { "sheet": "Calcolo", "cell": "C10" },
+    "disponibilita":          { "sheet": "Calcolo", "cell": "C12" },
+    "listinoVersion":         { "sheet": "Listino", "cell": "F1" },
+    "ivaRate":                { "sheet": "Listino", "cell": "B7" }
+  }
+}

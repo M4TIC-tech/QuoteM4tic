@@ -5,3 +5,5 @@ dist/
 *.pdf
 data/archivio/
 .DS_Store
+~$*
+*.lock

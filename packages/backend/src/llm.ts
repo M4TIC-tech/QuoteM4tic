@@ -1,13 +1,34 @@
 import { readFile } from "node:fs/promises";
 import { ExtractRequestOutput } from "@quotem4tic/core";
+import { loadActiveConfig, resolveExtractionPromptPath } from "@quotem4tic/mcp-server/config";
 import OpenAI from "openai";
 import { z } from "zod";
 
-const defaultModel = "llama-3.3-70b-versatile";
-const promptPath = new URL("../../mcp-server/prompts/extract.md", import.meta.url);
 const outputSchema = z.toJSONSchema(ExtractRequestOutput);
 
+async function loadLlmResources() {
+  const active = await loadActiveConfig();
+  const promptPath = resolveExtractionPromptPath(active);
+  const promptText = await readFile(promptPath, "utf8");
+  // GROQ_MODEL overrides the configured model for development and model-swap experiments.
+  const modelFromEnv = process.env.GROQ_MODEL?.trim();
+  const model = modelFromEnv || active.llm.model;
+  console.error(modelFromEnv
+    ? `[quoteM4tic] Using Groq model: ${model} (overridden via GROQ_MODEL env)`
+    : `[quoteM4tic] Using Groq model: ${model} (from config/active.json)`);
+  return { model, promptPath, promptText };
+}
+
+let cached: ReturnType<typeof loadLlmResources> | undefined;
+function getLlmResources() {
+  return cached ??= loadLlmResources().catch((error: unknown) => {
+    cached = undefined;
+    throw error;
+  });
+}
+
 export async function extractQuoteData(text: string): Promise<ExtractRequestOutput> {
+  const { model, promptText } = await getLlmResources();
   const apiKey = process.env.GROQ_API_KEY?.trim();
   if (!apiKey || apiKey === "inserisci_qui_la_tua_chiave") {
     throw new Error("GROQ_API_KEY mancante. Configura la chiave Groq nel file .env alla radice.");
@@ -19,8 +40,7 @@ export async function extractQuoteData(text: string): Promise<ExtractRequestOutp
     maxRetries: 0,
     timeout: 30_000,
   });
-  const instructions = await readFile(promptPath, "utf8");
-  const prompt = `${instructions}
+  const prompt = `${promptText}
 
 ## Modalità API
 
@@ -29,7 +49,7 @@ Applica le regole di estrazione. Per questa chiamata restituisci un solo oggetto
 ${JSON.stringify(outputSchema)}`;
 
   const completion = await groq.chat.completions.create({
-    model: process.env.GROQ_MODEL?.trim() || defaultModel,
+    model,
     messages: [{ role: "system", content: prompt }, { role: "user", content: text }],
     response_format: { type: "json_object" },
   });

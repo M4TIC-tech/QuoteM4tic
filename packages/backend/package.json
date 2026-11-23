@@ -8,6 +8,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "@quotem4tic/core": "workspace:*",
+    "@quotem4tic/mcp-server": "workspace:*",
     "@types/cors": "2.8.19",
     "@types/express": "5.0.6",
     "cors": "2.8.6",

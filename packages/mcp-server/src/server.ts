@@ -17,7 +17,7 @@ import { CalculateQuoteInput, RenderQuoteInput } from "@quotem4tic/core";
 import { z } from "zod";
 import { calculateQuote } from "./calculate-quote.js";
 import { getLibreOfficePath } from "./paths.js";
-import { loadActiveConfig, resolveWorkbookPath } from "./config.js";
+import { loadActiveConfig, resolveExtractionPromptPath, resolveWorkbookPath } from "./config.js";
 import { renderQuote } from "./render-quote.js";
 
 const calculateTool: Tool = {
@@ -51,7 +51,6 @@ export async function startServer(): Promise<void> {
       throw new Error("Workbook non trovato: " + workbookPath + ". Verifica config/active.json.");
     });
   }
-  const extractInstructions = await readFile(new URL("../prompts/extract.md", import.meta.url), "utf8");
 
   const server = new Server(
     { name: "quotem4tic", version: "0.1.0" },
@@ -63,6 +62,9 @@ export async function startServer(): Promise<void> {
       throw new McpError(ErrorCode.InvalidParams, `Prompt sconosciuto: ${params.name}`);
     }
 
+    const active = await loadActiveConfig();
+    const promptPath = resolveExtractionPromptPath(active);
+    const extractInstructions = await readFile(promptPath, "utf8");
     const messages: PromptMessage[] = [
       { role: "user", content: { type: "text", text: extractInstructions } },
     ];

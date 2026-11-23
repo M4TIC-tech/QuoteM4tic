@@ -3,10 +3,6 @@ import { CalculateQuoteOutput, ExtractRequestOutput, RenderQuoteOutput } from "@
 import type { CalculateQuoteInput, RenderQuoteInput, ServiceType } from "@quotem4tic/core";
 
 const steps = ["Messaggio", "Dati del preventivo", "Risultato"] as const;
-const days = [
-  ["lun", "Lunedì"], ["mar", "Martedì"], ["mer", "Mercoledì"],
-  ["gio", "Giovedì"], ["ven", "Venerdì"],
-] as const;
 const euro = new Intl.NumberFormat("it-IT", {
   style: "currency", currency: "EUR", useGrouping: true,
 });
@@ -293,6 +289,11 @@ export function App() {
 
   const serviceField = appConfig.schema.fields.find((f) => f.name === "service");
   const serviceValues = serviceField?.values ?? [];
+  const requestedDaysField = appConfig.schema.fields.find((f) => f.name === "requestedDays");
+  const requestedDayValues = (requestedDaysField?.items?.values ?? []) as Array<{
+    code: NonNullable<ExtractRequestOutput["requestedDays"]>[number];
+    label: string;
+  }>;
 
   return (
     <>
@@ -382,16 +383,16 @@ export function App() {
                 <fieldset className="field day-field">
                   <legend>Giorni richiesti <span>Facoltativo</span></legend>
                   <div className="days">
-                    {days.map(([day, name]) => (
-                      <label key={day}>
-                        <input type="checkbox" checked={extractedData.requestedDays?.includes(day) ?? false} onChange={(event) => {
+                    {requestedDayValues.map((day) => (
+                      <label key={day.code}>
+                        <input type="checkbox" value={day.code} checked={extractedData.requestedDays?.includes(day.code) ?? false} onChange={(event) => {
                           const selected = new Set(extractedData.requestedDays ?? []);
-                          if (event.target.checked) selected.add(day);
-                          else selected.delete(day);
-                          const requestedDays = days.map(([key]) => key).filter((key) => selected.has(key));
+                          if (event.target.checked) selected.add(day.code);
+                          else selected.delete(day.code);
+                          const requestedDays = requestedDayValues.map(({ code }) => code).filter((key) => selected.has(key));
                           updateData({ requestedDays: requestedDays.length ? requestedDays : null });
                         }} />
-                        {name}
+                        {day.label}
                       </label>
                     ))}
                   </div>

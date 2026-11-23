@@ -130,11 +130,15 @@ async function calculateSession(input: CalculateQuoteInput, sessionPath: string,
     return { ok: false, errors: [status], listinoVersion };
   }
 
-  const planning = readResult(calcolo, "C12", "disponibilita");
+  const disponibilitaCell = active.outputCells.disponibilita;
+  if (!disponibilitaCell) {
+    throw new Error("config/active.json manca outputCells.disponibilita.");
+  }
+  const planning = readResult(calcolo, disponibilitaCell.cell, "disponibilita");
   const availability = CalculateQuoteOutput.shape.disponibilita.unwrap().safeParse(
     planning === "NON SPECIFICATO" ? "NON_SPECIFICATO" : planning,
   );
-  if (!availability.success) throw new Error("Valore non valido per disponibilita (Calcolo!C12).");
+  if (!availability.success) throw new Error(`Valore non valido per disponibilita (${calcolo.name}!${disponibilitaCell.cell}).`);
   return {
     ok: true,
     errors: [],

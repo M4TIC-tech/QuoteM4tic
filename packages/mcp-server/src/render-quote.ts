@@ -4,14 +4,8 @@ import { dirname, join, resolve } from "node:path";
 import { RenderQuoteInput, type QuoteData, type RenderQuoteOutput } from "@quotem4tic/core";
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
-import { loadActiveConfig, resolveWorkbookPath } from "./config.js";
+import { type ActiveConfig, type ExtractionFieldValue, getServiceConfig, loadActiveConfig, loadExtractionSchema, resolveWorkbookPath } from "./config.js";
 import { getArchivioPath } from "./paths.js";
-
-const serviceLabels: Record<QuoteData["service"], string> = {
-  uffici: "Uffici e negozi",
-  fine_lavori: "Pulizia di fine lavori",
-};
-
 
 const amount = new Intl.NumberFormat("it-IT", {
   useGrouping: true,
@@ -26,8 +20,7 @@ const localDate = new Intl.DateTimeFormat("sv-SE", {
   day: "2-digit",
 });
 
-async function readIvaRate(): Promise<number> {
-  const active = await loadActiveConfig();
+async function readIvaRate(active: ActiveConfig): Promise<number> {
   const workbookPath = resolveWorkbookPath(active);
   const ivaRateCell = active.outputCells.ivaRate;
   if (!ivaRateCell) {
@@ -53,7 +46,7 @@ function slugify(cliente: string): string {
     .replace(/-+/g, "-").slice(0, 72).replace(/^-|-$/g, "") || "cliente";
 }
 
-function drawQuote(document: PDFKit.PDFDocument, quote: QuoteData, cliente: string, date: string, ivaLabel: string): void {
+function drawQuote(document: PDFKit.PDFDocument, quote: QuoteData, cliente: string, date: string, ivaLabel: string, serviceConfig: ExtractionFieldValue): void {
   const left = 54;
   const right = document.page.width - left;
   const width = right - left;
@@ -91,9 +84,9 @@ function drawQuote(document: PDFKit.PDFDocument, quote: QuoteData, cliente: stri
     discountRows.push([`Sconto extra (${percent.format(scontoExtra / 100)})`, euros(imponibile - afterTier)]);
   }
   const rows = [
-    ["Servizio", serviceLabels[quote.service]],
+    ["Servizio", serviceConfig.label],
     ["Superficie", `${quantity.format(quote.mq)} mq`],
-    ["Frequenza", quote.service === "fine_lavori" ? "Intervento singolo" : quote.visitsPerWeek === undefined ? "—" : `${quote.visitsPerWeek} visite/settimana`],
+    ["Frequenza", serviceConfig.visitsPerWeekRule === "notApplicable" ? "Intervento singolo" : quote.visitsPerWeek === undefined ? "—" : `${quote.visitsPerWeek} visite/settimana`],
     ["Prezzo per intervento", euros(quote.prezzoIntervento)],
     ["Passaggi mensili", quantity.format(quote.passaggi)],
     ...discountRows,
@@ -140,7 +133,13 @@ export async function renderQuote(input: RenderQuoteInput): Promise<RenderQuoteO
       ? join(getArchivioPath(), `preventivo-${slugify(cliente)}-${fileDate}-${randomUUID().slice(0, 8)}.pdf`)
       : resolve(outputPath);
 
-    const ivaRate = await readIvaRate();
+    const active = await loadActiveConfig();
+    const schema = await loadExtractionSchema(active);
+    const serviceConfig = getServiceConfig(schema, quoteData.service);
+    if (!serviceConfig) {
+      throw new Error(`Servizio "${quoteData.service}" non trovato nello schema di estrazione.`);
+    }
+    const ivaRate = await readIvaRate(active);
     const ivaLabel = `IVA (${(ivaRate * 100).toFixed(0)}%)`;
     const document = new PDFDocument({
       size: "A4",
@@ -148,7 +147,7 @@ export async function renderQuote(input: RenderQuoteInput): Promise<RenderQuoteO
       margin: 48,
       info: { Title: "Preventivo Nitida Servizi", Author: "Nitida Servizi srl" },
     });
-    drawQuote(document, quoteData, cliente, date, ivaLabel);
+    drawQuote(document, quoteData, cliente, date, ivaLabel, serviceConfig);
     document.end();
 
     // Completa il PDF in memoria e crea il file in esclusiva per evitare sovrascritture.

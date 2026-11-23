@@ -29,6 +29,10 @@ are not forgotten. Status values: `open`, `fixed`, `deferred`, `wontfix`.
 |---|---|---|---|---|
 | N2 | output location | Move `outputDirectory` from `"data/archivio"` to `"examples/cleaning/output"` so PDFs live alongside the vertical's config. Deferred because `data/archivio/` is already gitignored and the current location works. | deferred | after publication |
 | H1 | toolchain | The repo uses pnpm 12.14.0; 12.21.0 available. Pin in `packageManager` field and document Node version in `engines` during Phase 6 README. | deferred | Phase 6 |
+| N3 | extraDiscount | `extraDiscount` is a human-only input: the extraction prompt instructs the LLM not to extract it, and the user types it in step 2. It does not belong in `extraction-schema.json` (which describes LLM output), and is not vertical-specific domain data. Kept hardcoded in `App.tsx` by design. If a future vertical needs a differently-named or differently-bounded manual override, revisit: either generalize the "manual override" concept into config, or accept per-vertical UI copies. | deferred | after publication |
+| N4 | rule display copy | The webapp displays `"Intervento singolo"` when `visitsPerWeekRule === "notApplicable"`. This is UI copy tied to a rule value. If the rule vocabulary expands (F5), either add a `label` field alongside each rule value in the extraction schema, or maintain a rule→display-string map in the webapp. | deferred | after F5 resolution |
+
+
 
 ## Code cleanup (Phase 5)
 
@@ -37,3 +41,4 @@ are not forgotten. Status values: `open`, `fixed`, `deferred`, `wontfix`.
 | P5-1 | paths.ts | `getWorkbookPath` and `getArchivioPath` are now unused in `calculate-quote.ts` but remain in `paths.ts`. `getArchivioPath` is still used by `render-quote.ts` for PDF filename construction. Delete or refactor as part of Phase 5 cleanup. | open | Phase 5 |
 | P5-2 | sheet literals | `calculate-quote.ts` still locates sheets via literal names (`"Listino"`, `"Richiesta"`, `"Calcolo"`, `"Preventivo"`). Structural but config-able. Refactor to read sheet names from `active.inputCells` / `active.outputCells` during Phase 5. | open | Phase 5 |
 | P5-3 | stale fixtures | `docs/regression-baseline.json` was captured at workbook version 1.1. If the workbook is regenerated via `build-workbook.mjs` in a later phase, the version hash will differ and the baseline must be recaptured. | open | Phase 5 / 6 |
+

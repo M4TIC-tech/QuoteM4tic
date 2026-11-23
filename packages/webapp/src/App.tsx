@@ -58,7 +58,55 @@ function quoteError(message: string): string {
   return "Non riesco a calcolare il preventivo. Controlla i dati e riprova.";
 }
 
+type ActiveConfig = {
+  vertical: string;
+  name: string;
+  workbookPath: string;
+  documentTemplate: string;
+  extractionPrompt: string;
+  extractionSchema: string;
+  outputDirectory: string;
+  llm: { provider: string; model: string };
+  inputCells: Record<string, { sheet: string; cell: string }>;
+  outputCells: Record<string, { sheet: string; cell: string }>;
+};
+
+type ExtractionFieldValue = { code: string; label: string; visitsPerWeekRule?: string };
+type ExtractionField = {
+  name: string;
+  type: string;
+  required: boolean;
+  nullable: boolean;
+  min?: number;
+  max?: number;
+  integer?: boolean;
+  values?: ExtractionFieldValue[];
+  items?: { type: string; values?: Array<{ code: string; label: string }> };
+};
+type ExtractionSchema = { fields: ExtractionField[] };
+
+type AppConfig = { active: ActiveConfig; schema: ExtractionSchema };
+
 export function App() {
+  const [appConfig, setAppConfig] = useState<AppConfig | null>(null);
+  const [configError, setConfigError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/config")
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<AppConfig>;
+      })
+      .then((data) => {
+        if (!cancelled) setAppConfig(data);
+      })
+      .catch((err) => {
+        if (!cancelled) setConfigError(err instanceof Error ? err.message : String(err));
+      });
+    return () => { cancelled = true; };
+  }, []);
+
   const [step, setStep] = useState<Step>(1);
   const [message, setMessage] = useState("");
   const [originalText, setOriginalText] = useState("");
@@ -236,11 +284,21 @@ export function App() {
   const warning = status === "DISPONIBILE" ? null : availability[status ?? "NON_SPECIFICATO"];
   const filename = pdfPath?.split(/[\\/]/).at(-1);
 
+  if (configError) {
+    return <div className="shell"><p>Impossibile caricare la configurazione: {configError}</p></div>;
+  }
+  if (!appConfig) {
+    return <div className="shell"><p>Caricamento configurazione…</p></div>;
+  }
+
+  const serviceField = appConfig.schema.fields.find((f) => f.name === "service");
+  const serviceValues = serviceField?.values ?? [];
+
   return (
     <>
       <header className="topbar">
         <div className="shell topbar-inner">
-          <div className="brand"><span className="brand-icon"><Icon name="document" /></span> Preventivo Nitida</div>
+          <div className="brand"><span className="brand-icon"><Icon name="document" /></span> {appConfig.active.name}</div>
           <button className="reset" type="button" onClick={restart}><Icon name="reset" /> Ricomincia</button>
           <button className="secondary" type="button" onClick={openExcel} disabled={openingExcel}>Apri Excel</button>
           {excelError && <p className="notice error excel-error" role="alert">{excelError}</p>}
@@ -290,8 +348,9 @@ export function App() {
                       updateData(service === "fine_lavori" ? { service, visitsPerWeek: null } : { service });
                     }}>
                     <option value="">Seleziona un servizio</option>
-                    <option value="uffici">Uffici e negozi</option>
-                    <option value="fine_lavori">Pulizia di fine lavori</option>
+                    {serviceValues.map((v) => (
+                      <option key={v.code} value={v.code}>{v.label}</option>
+                    ))}
                   </select>
                   {missingService && <small id="service-error" className="field-error">Seleziona un servizio.</small>}
                 </div>

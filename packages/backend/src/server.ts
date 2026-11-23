@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import cors from "cors";
 import express, { type ErrorRequestHandler, type Express } from "express";
 import { CalculateQuoteInput, RenderQuoteInput } from "@quotem4tic/core";
-import { loadActiveConfig, resolveOutputDirectory, resolveWorkbookPath } from "@quotem4tic/mcp-server/config";
+import { loadActiveConfig, loadExtractionSchema, resolveOutputDirectory, resolveWorkbookPath } from "@quotem4tic/mcp-server/config";
 import { z } from "zod";
 import { extractQuoteData } from "./llm.js";
 import type { QuoteMcpClient } from "./mcp-client.js";
@@ -65,6 +65,17 @@ export function createApp(mcp: QuoteMcpClient): Express {
       response.json({ ok: true });
     } catch {
       response.status(500).json({ ok: false, error: "Non riesco ad aprire il file Excel. Riprova tra poco." });
+    }
+  });
+
+  app.get("/api/config", async (_req, res) => {
+    try {
+      const active = await loadActiveConfig();
+      const schema = await loadExtractionSchema(active);
+      res.json({ active, schema });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      res.status(500).json({ error: message });
     }
   });
 

@@ -1,3 +1,17 @@
+// ─────────────────────────────────────────────────────────────────────
+// Config lifecycle — read this before adding caching.
+//
+// loadActiveConfig() and loadExtractionSchema() intentionally read from
+// disk on every call. Do NOT add memoization here. Callers that need
+// startup-time caching (e.g. packages/backend/src/llm.ts) must do their
+// own caching with an explicit "restart required" contract.
+//
+// The framework's user-facing rule is: edit config/active.json, restart
+// the backend. GET /api/config picks up edits immediately (no cache);
+// the LLM resource cache does not, which is why restart is required for
+// the two to stay in sync. If you ever add caching here, that rule
+// becomes "edit config, restart, and hope nothing else is cached".
+// ─────────────────────────────────────────────────────────────────────
 // Loads config/active.json and its referenced files. Paths are resolved from the repo root, not process CWD.
 import { readFile } from "node:fs/promises";
 import path from "node:path";

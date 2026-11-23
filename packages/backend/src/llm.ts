@@ -19,6 +19,11 @@ async function loadLlmResources() {
   return { model, promptPath, promptText };
 }
 
+// Cached for the process lifetime. Changing config/active.json requires
+// a backend restart for these values to take effect. GET /api/config
+// always reads fresh from disk; the mismatch between the fresh read and
+// this cache is why restart is required (not optional). See the
+// lifecycle comment in @quotem4tic/mcp-server/config.
 let cached: ReturnType<typeof loadLlmResources> | undefined;
 function getLlmResources() {
   return cached ??= loadLlmResources().catch((error: unknown) => {

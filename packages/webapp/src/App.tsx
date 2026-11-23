@@ -185,16 +185,19 @@ export function App() {
   const missingService = !extractedData?.service;
   const mq = extractedData?.mq;
   const badArea = mq == null || !Number.isInteger(mq) || mq < 1 || mq > 10000;
-  const fineLavori = extractedData?.service === "fine_lavori";
+  const serviceField = appConfig?.schema.fields.find((f) => f.name === "service");
+  const serviceValues = serviceField?.values ?? [];
+  const selectedServiceConfig = serviceValues.find((v) => v.code === extractedData?.service);
+  const visitsNotApplicable = selectedServiceConfig?.visitsPerWeekRule === "notApplicable";
   const visits = extractedData?.visitsPerWeek;
-  const badVisits = extractedData?.service === "uffici" && (visits == null || !Number.isInteger(visits) || visits < 1 || visits > 5);
+  const badVisits = !visitsNotApplicable && (visits == null || !Number.isInteger(visits) || visits < 1 || visits > 5);
   const badDiscount = extraDiscount !== null && (!Number.isInteger(extraDiscount) || extraDiscount < 0 || extraDiscount > 50);
   const ambiguities = extractedData?.ambiguities.filter((item) => item !== rangeIssue) ?? [];
   const quoteInput: CalculateQuoteInput | null = extractedData?.service && !badArea && !badVisits && !badDiscount && mq != null
     ? {
         service: extractedData.service,
         mq,
-        visitsPerWeek: fineLavori ? undefined : visits ?? undefined,
+        visitsPerWeek: visitsNotApplicable ? undefined : visits ?? undefined,
         extraDiscount: extraDiscount ?? 0,
         requestedDays: extractedData.requestedDays ?? undefined,
       }
@@ -287,8 +290,6 @@ export function App() {
     return <div className="shell"><p>Caricamento configurazione…</p></div>;
   }
 
-  const serviceField = appConfig.schema.fields.find((f) => f.name === "service");
-  const serviceValues = serviceField?.values ?? [];
   const requestedDaysField = appConfig.schema.fields.find((f) => f.name === "requestedDays");
   const requestedDayValues = (requestedDaysField?.items?.values ?? []) as Array<{
     code: NonNullable<ExtractRequestOutput["requestedDays"]>[number];
@@ -346,7 +347,8 @@ export function App() {
                   <select id="service" aria-invalid={missingService} aria-describedby={missingService ? "service-error" : undefined}
                     value={extractedData.service ?? ""} onChange={(event) => {
                       const service = (event.target.value || null) as ServiceType | null;
-                      updateData(service === "fine_lavori" ? { service, visitsPerWeek: null } : { service });
+                      const nextServiceConfig = serviceValues.find((v) => v.code === service);
+                      updateData(nextServiceConfig?.visitsPerWeekRule === "notApplicable" ? { service, visitsPerWeek: null } : { service });
                     }}>
                     <option value="">Seleziona un servizio</option>
                     {serviceValues.map((v) => (
@@ -367,7 +369,7 @@ export function App() {
                 </div>
                 <div className="field">
                   <label htmlFor="visits-per-week">Visite a settimana</label>
-                  {fineLavori ? <input id="visits-per-week" value="Intervento singolo" readOnly disabled /> :
+                  {visitsNotApplicable ? <input id="visits-per-week" value="Intervento singolo" readOnly disabled /> :
                     <input id="visits-per-week" type="number" min={1} max={5} step={1} inputMode="numeric"
                       aria-invalid={badVisits} aria-describedby={badVisits ? "visits-per-week-error" : undefined}
                       value={visits ?? ""} onChange={(event) => {

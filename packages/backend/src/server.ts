@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import cors from "cors";
 import express, { type ErrorRequestHandler, type Express } from "express";
 import { CalculateQuoteInput, RenderQuoteInput } from "@quotem4tic/core";
+import { loadActiveConfig, resolveWorkbookPath } from "@quotem4tic/mcp-server/config";
 import { z } from "zod";
 import { extractQuoteData } from "./llm.js";
 import type { QuoteMcpClient } from "./mcp-client.js";
@@ -13,7 +14,6 @@ import type { QuoteMcpClient } from "./mcp-client.js";
 const ExtractInput = z.object({ text: z.string().trim().min(1, "Il testo è obbligatorio.") });
 const archive = fileURLToPath(new URL("../../../data/archivio/", import.meta.url));
 const webapp = fileURLToPath(new URL("../../webapp/dist/", import.meta.url));
-const workbook = fileURLToPath(new URL("../../../data/nitida.xlsx", import.meta.url));
 const localOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 const launch = promisify(execFile);
 
@@ -43,7 +43,9 @@ export function createApp(mcp: QuoteMcpClient): Express {
       response.status(403).json({ ok: false, error: "Apri il file dalla web app locale." });
       return;
     }
-    const file = await lstat(workbook).catch(() => null);
+    const active = await loadActiveConfig();
+    const workbookPath = resolveWorkbookPath(active);
+    const file = await lstat(workbookPath).catch(() => null);
     if (!file?.isFile()) {
       response.status(404).json({ ok: false, error: "File Excel non trovato." });
       return;
@@ -52,9 +54,9 @@ export function createApp(mcp: QuoteMcpClient): Express {
       if (process.platform === "win32") {
         await launch("powershell.exe", [
           "-NoProfile", "-NonInteractive", "-Command", "Start-Process -FilePath $env:NITIDA_WORKBOOK -ErrorAction Stop",
-        ], { env: { ...process.env, NITIDA_WORKBOOK: workbook }, windowsHide: true });
+        ], { env: { ...process.env, NITIDA_WORKBOOK: workbookPath }, windowsHide: true });
       } else {
-        await launch(process.platform === "darwin" ? "open" : "xdg-open", [workbook]);
+        await launch(process.platform === "darwin" ? "open" : "xdg-open", [workbookPath]);
       }
       response.json({ ok: true });
     } catch {

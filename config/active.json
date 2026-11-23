@@ -5,6 +5,7 @@
   "documentTemplate": "examples/cleaning/document-template.html",
   "extractionPrompt": "examples/cleaning/prompt.md",
   "extractionSchema": "examples/cleaning/extraction-schema.json",
+  "outputDirectory": "data/archivio",
   "llm": {
     "provider": "groq",
     "model": "openai/gpt-oss-20b"

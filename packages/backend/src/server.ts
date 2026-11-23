@@ -6,16 +6,20 @@ import { promisify } from "node:util";
 import cors from "cors";
 import express, { type ErrorRequestHandler, type Express } from "express";
 import { CalculateQuoteInput, RenderQuoteInput } from "@quotem4tic/core";
-import { loadActiveConfig, resolveWorkbookPath } from "@quotem4tic/mcp-server/config";
+import { loadActiveConfig, resolveOutputDirectory, resolveWorkbookPath } from "@quotem4tic/mcp-server/config";
 import { z } from "zod";
 import { extractQuoteData } from "./llm.js";
 import type { QuoteMcpClient } from "./mcp-client.js";
 
 const ExtractInput = z.object({ text: z.string().trim().min(1, "Il testo è obbligatorio.") });
-const archive = fileURLToPath(new URL("../../../data/archivio/", import.meta.url));
 const webapp = fileURLToPath(new URL("../../webapp/dist/", import.meta.url));
 const localOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 const launch = promisify(execFile);
+
+async function getArchiveDir(): Promise<string> {
+  const active = await loadActiveConfig();
+  return resolveOutputDirectory(active);
+}
 
 export function createApp(mcp: QuoteMcpClient): Express {
   const app = express();
@@ -71,6 +75,7 @@ export function createApp(mcp: QuoteMcpClient): Express {
       return;
     }
 
+    const archive = await getArchiveDir();
     const file = await lstat(join(archive, filename)).catch((error: NodeJS.ErrnoException) => {
       if (error.code === "ENOENT") return undefined;
       throw error;

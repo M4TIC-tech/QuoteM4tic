@@ -27,6 +27,7 @@ export interface ActiveConfig {
   documentTemplate: string;
   extractionPrompt: string;
   extractionSchema: string;
+  outputDirectory: string;
   llm: LlmConfig;
   inputCells: Record<string, InputCellSpec>;
   outputCells: Record<string, OutputCellSpec>;
@@ -94,6 +95,10 @@ export function getServiceConfig(
 ): ExtractionFieldValue | undefined {
   const serviceField = schema.fields.find((f) => f.name === "service");
   return serviceField?.values?.find((v) => v.code === code);
+}
+
+export function resolveOutputDirectory(active: ActiveConfig): string {
+  return path.join(REPO_ROOT, active.outputDirectory);
 }
 
 export function resolveWorkbookPath(active: ActiveConfig): string {

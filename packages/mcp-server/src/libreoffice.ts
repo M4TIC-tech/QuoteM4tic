@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { mkdtemp, open, rename, rm, stat, unlink } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { getLibreOfficePath } from "./paths.js";
+import { getLibreOfficePath } from "./libreoffice-locator.js";
 
 const timeoutMs = 30_000;
 

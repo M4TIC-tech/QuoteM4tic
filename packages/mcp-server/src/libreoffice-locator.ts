@@ -1,26 +1,5 @@
-import { accessSync, constants, existsSync, statSync } from "node:fs";
-import { delimiter, dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
-export function getRepoRoot(): string {
-  let directory = dirname(fileURLToPath(import.meta.url));
-  while (!existsSync(join(directory, "pnpm-workspace.yaml"))) {
-    const parent = dirname(directory);
-    if (parent === directory) {
-      throw new Error("Impossibile trovare pnpm-workspace.yaml a partire dal server MCP.");
-    }
-    directory = parent;
-  }
-  return directory;
-}
-
-export function getWorkbookPath(): string {
-  const workbook = join(getRepoRoot(), "data", "nitida.xlsx");
-  if (!statSync(workbook, { throwIfNoEntry: false })?.isFile()) {
-    throw new Error(`Workbook Nitida non trovato: ${workbook}. Esegui pnpm build:workbook.`);
-  }
-  return workbook;
-}
+import { accessSync, constants, statSync } from "node:fs";
+import { delimiter, resolve } from "node:path";
 
 export function getLibreOfficePath(): string {
   const windows = process.platform === "win32";

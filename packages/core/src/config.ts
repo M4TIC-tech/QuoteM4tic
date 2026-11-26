@@ -42,6 +42,12 @@ export interface ActiveConfig {
   extractionPrompt: string;
   extractionSchema: string;
   outputDirectory: string;
+  sheets: {
+    request: string;
+    listino: string;
+    calcolo: string;
+    preventivo: string;
+  };
   llm: LlmConfig;
   inputCells: Record<string, InputCellSpec>;
   outputCells: Record<string, OutputCellSpec>;
@@ -109,6 +115,14 @@ export function getServiceConfig(
 ): ExtractionFieldValue | undefined {
   const serviceField = schema.fields.find((f) => f.name === "service");
   return serviceField?.values?.find((v) => v.code === code);
+}
+
+export function requireSheets(active: ActiveConfig): ActiveConfig["sheets"] {
+  const s = active.sheets;
+  if (!s || !s.request || !s.listino || !s.calcolo || !s.preventivo) {
+    throw new Error("config/active.json: sheets block incompleto (richiesti: request, listino, calcolo, preventivo).");
+  }
+  return s;
 }
 
 export function resolveOutputDirectory(active: ActiveConfig): string {

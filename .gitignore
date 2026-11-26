@@ -8,3 +8,11 @@ data/archivio/
 ~$*
 *.lock
 data/
+
+# Commit message files, temporary files, editor artifacts
+*-msg.txt
+*.tmp
+*.bak
+*.orig
+.DS_Store
+Thumbs.db

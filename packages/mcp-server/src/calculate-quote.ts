@@ -7,7 +7,7 @@ import { checkAndUpdateVersion } from "@quotem4tic/core/listino-versioning";
 import ExcelJS from "exceljs";
 import { ZodError } from "zod";
 import { recalcWorkbook } from "./libreoffice.js";
-import { type ActiveConfig, getServiceConfig, loadActiveConfig, loadExtractionSchema, resolveWorkbookPath } from "@quotem4tic/core/config";
+import { type ActiveConfig, getServiceConfig, loadActiveConfig, loadExtractionSchema, requireSheets, resolveWorkbookPath } from "@quotem4tic/core/config";
 
 function worksheet(workbook: ExcelJS.Workbook, name: string): ExcelJS.Worksheet {
   const sheet = workbook.getWorksheet(name);
@@ -15,8 +15,8 @@ function worksheet(workbook: ExcelJS.Workbook, name: string): ExcelJS.Worksheet 
   return sheet;
 }
 
-function readListinoVersion(workbook: ExcelJS.Workbook): string {
-  const sheet = worksheet(workbook, "Listino");
+function readListinoVersion(workbook: ExcelJS.Workbook, sheets: ActiveConfig["sheets"]): string {
+  const sheet = worksheet(workbook, sheets.listino);
   const value = sheet.getCell("F1").value ?? sheet.getCell("B8").value;
   if (typeof value !== "string" || !value.trim()) {
     throw new Error("listinoVersion mancante o non valida nel foglio Listino.");
@@ -43,6 +43,7 @@ function readNumber(sheet: ExcelJS.Worksheet, address: string, field: string): n
 
 export async function calculateQuote(input: CalculateQuoteInput): Promise<CalculateQuoteOutput> {
   const active = await loadActiveConfig();
+  const sheets = requireSheets(active);
   const templatePath = resolveWorkbookPath(active);
   if (!(await stat(templatePath, { throwIfNoEntry: false }))?.isFile()) {
     throw new Error("Template workbook non trovato: " + templatePath);
@@ -53,7 +54,7 @@ export async function calculateQuote(input: CalculateQuoteInput): Promise<Calcul
   try {
     await mkdir(sessionDir, { recursive: true });
     await copyFile(templatePath, sessionPath);
-    return await calculateSession(input, sessionPath, active);
+    return await calculateSession(input, sessionPath, active, sheets);
   } finally {
     try {
       await rm(sessionDir, { recursive: true, force: true });
@@ -63,7 +64,7 @@ export async function calculateQuote(input: CalculateQuoteInput): Promise<Calcul
   }
 }
 
-async function calculateSession(input: CalculateQuoteInput, sessionPath: string, active: ActiveConfig): Promise<CalculateQuoteOutput> {
+async function calculateSession(input: CalculateQuoteInput, sessionPath: string, active: ActiveConfig, sheets: ActiveConfig["sheets"]): Promise<CalculateQuoteOutput> {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(sessionPath);
   let request: CalculateQuoteInput;
@@ -76,7 +77,7 @@ async function calculateSession(input: CalculateQuoteInput, sessionPath: string,
       errors: error.issues.map(({ path, message }) =>
         `DATO MANCANTE O NON VALIDO: ${path.join(".") || "input"} (${message})`,
       ),
-      listinoVersion: readListinoVersion(workbook),
+      listinoVersion: readListinoVersion(workbook, sheets),
     };
   }
 
@@ -87,7 +88,7 @@ async function calculateSession(input: CalculateQuoteInput, sessionPath: string,
   }
 
   const { version: listinoVersion } = checkAndUpdateVersion(workbook);
-  const richieste = worksheet(workbook, "Richiesta");
+  const richieste = worksheet(workbook, sheets.request);
   richieste.getCell("A2").value = serviceConfig.label;
   richieste.getCell("B2").value = request.mq;
   const rule = serviceConfig.visitsPerWeekRule;
@@ -106,7 +107,7 @@ async function calculateSession(input: CalculateQuoteInput, sessionPath: string,
   richieste.getCell("D2").value = request.requestedDays?.join(", ") || null;
   richieste.getCell("E2").value = request.extraDiscount ?? 0;
   // Excel può salvare risultati in cache prima che la sessione abbia i suoi input.
-  for (const sheet of [worksheet(workbook, "Calcolo"), worksheet(workbook, "Preventivo")]) {
+  for (const sheet of [worksheet(workbook, sheets.calcolo), worksheet(workbook, sheets.preventivo)]) {
     sheet.eachRow((row) => row.eachCell((cell) => {
       const value = cell.value;
       if (value && typeof value === "object" && ("formula" in value || "sharedFormula" in value)) {
@@ -123,7 +124,7 @@ async function calculateSession(input: CalculateQuoteInput, sessionPath: string,
   if (recalculatedVersion.changed || recalculatedVersion.version !== listinoVersion) {
     throw new Error("La versione del listino è cambiata durante il ricalcolo.");
   }
-  const calcolo = worksheet(recalculated, "Calcolo");
+  const calcolo = worksheet(recalculated, sheets.calcolo);
   const status = readResult(calcolo, "F1", "errore");
   if (typeof status !== "string") throw new Error("Valore non valido per errore (Calcolo!F1).");
   if (status.trim() && status !== "OK") {

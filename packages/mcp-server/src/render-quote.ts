@@ -1,11 +1,11 @@
+import { mkdirSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { mkdir, open, unlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { RenderQuoteInput, type QuoteData, type RenderQuoteOutput } from "@quotem4tic/core";
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
-import { type ActiveConfig, type ExtractionFieldValue, getServiceConfig, loadActiveConfig, loadExtractionSchema, resolveWorkbookPath } from "@quotem4tic/core/config";
-import { getArchivioPath } from "./paths.js";
+import { type ActiveConfig, type ExtractionFieldValue, getServiceConfig, loadActiveConfig, loadExtractionSchema, resolveOutputDirectory, resolveWorkbookPath } from "@quotem4tic/core/config";
 
 const amount = new Intl.NumberFormat("it-IT", {
   useGrouping: true,
@@ -129,11 +129,13 @@ export async function renderQuote(input: RenderQuoteInput): Promise<RenderQuoteO
     const today = localDate.format(new Date());
     const date = quoteData.data?.trim() || today;
     const fileDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today;
+    const active = await loadActiveConfig();
+    const outputDir = resolveOutputDirectory(active);
+    if (outputPath === undefined) mkdirSync(outputDir, { recursive: true });
     const pdfPath = outputPath === undefined
-      ? join(getArchivioPath(), `preventivo-${slugify(cliente)}-${fileDate}-${randomUUID().slice(0, 8)}.pdf`)
+      ? join(outputDir, `preventivo-${slugify(cliente)}-${fileDate}-${randomUUID().slice(0, 8)}.pdf`)
       : resolve(outputPath);
 
-    const active = await loadActiveConfig();
     const schema = await loadExtractionSchema(active);
     const serviceConfig = getServiceConfig(schema, quoteData.service);
     if (!serviceConfig) {

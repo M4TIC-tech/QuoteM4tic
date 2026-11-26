@@ -6,6 +6,12 @@
   "extractionPrompt": "examples/cleaning/prompt.md",
   "extractionSchema": "examples/cleaning/extraction-schema.json",
   "outputDirectory": "data/archivio",
+  "sheets": {
+    "request": "Richiesta",
+    "listino": "Listino",
+    "calcolo": "Calcolo",
+    "preventivo": "Preventivo"
+  },
   "llm": {
     "provider": "groq",
     "model": "openai/gpt-oss-20b"

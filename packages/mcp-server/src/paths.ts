@@ -1,4 +1,4 @@
-import { accessSync, constants, existsSync, mkdirSync, statSync } from "node:fs";
+import { accessSync, constants, existsSync, statSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -20,12 +20,6 @@ export function getWorkbookPath(): string {
     throw new Error(`Workbook Nitida non trovato: ${workbook}. Esegui pnpm build:workbook.`);
   }
   return workbook;
-}
-
-export function getArchivioPath(): string {
-  const archive = join(getRepoRoot(), "data", "archivio");
-  mkdirSync(archive, { recursive: true });
-  return archive;
 }
 
 export function getLibreOfficePath(): string {

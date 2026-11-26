@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { ExtractRequestOutput } from "@quotem4tic/core";
-import { loadActiveConfig, resolveExtractionPromptPath } from "@quotem4tic/mcp-server/config";
+import { loadActiveConfig, resolveExtractionPromptPath } from "@quotem4tic/core/config";
 import OpenAI from "openai";
 import { z } from "zod";
 
@@ -23,7 +23,7 @@ async function loadLlmResources() {
 // a backend restart for these values to take effect. GET /api/config
 // always reads fresh from disk; the mismatch between the fresh read and
 // this cache is why restart is required (not optional). See the
-// lifecycle comment in @quotem4tic/mcp-server/config.
+// lifecycle comment in @quotem4tic/core/config.
 let cached: ReturnType<typeof loadLlmResources> | undefined;
 function getLlmResources() {
   return cached ??= loadLlmResources().catch((error: unknown) => {

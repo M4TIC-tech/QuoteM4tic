@@ -17,7 +17,7 @@ import { CalculateQuoteInput, RenderQuoteInput } from "@quotem4tic/core";
 import { z } from "zod";
 import { calculateQuote } from "./calculate-quote.js";
 import { getLibreOfficePath } from "./paths.js";
-import { loadActiveConfig, resolveExtractionPromptPath, resolveWorkbookPath } from "./config.js";
+import { loadActiveConfig, resolveExtractionPromptPath, resolveWorkbookPath } from "@quotem4tic/core/config";
 import { renderQuote } from "./render-quote.js";
 
 const calculateTool: Tool = {

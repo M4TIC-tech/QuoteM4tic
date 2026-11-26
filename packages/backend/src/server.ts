@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import cors from "cors";
 import express, { type ErrorRequestHandler, type Express } from "express";
 import { CalculateQuoteInput, RenderQuoteInput } from "@quotem4tic/core";
-import { loadActiveConfig, loadExtractionSchema, resolveOutputDirectory, resolveWorkbookPath } from "@quotem4tic/mcp-server/config";
+import { loadActiveConfig, loadExtractionSchema, resolveOutputDirectory, resolveWorkbookPath } from "@quotem4tic/core/config";
 import { z } from "zod";
 import { extractQuoteData } from "./llm.js";
 import type { QuoteMcpClient } from "./mcp-client.js";

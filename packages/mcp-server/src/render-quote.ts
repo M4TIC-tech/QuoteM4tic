@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { RenderQuoteInput, type QuoteData, type RenderQuoteOutput } from "@quotem4tic/core";
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
-import { type ActiveConfig, type ExtractionFieldValue, getServiceConfig, loadActiveConfig, loadExtractionSchema, resolveWorkbookPath } from "./config.js";
+import { type ActiveConfig, type ExtractionFieldValue, getServiceConfig, loadActiveConfig, loadExtractionSchema, resolveWorkbookPath } from "@quotem4tic/core/config";
 import { getArchivioPath } from "./paths.js";
 
 const amount = new Intl.NumberFormat("it-IT", {

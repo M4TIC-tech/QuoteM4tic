@@ -7,7 +7,7 @@ import { checkAndUpdateVersion } from "@quotem4tic/core/listino-versioning";
 import ExcelJS from "exceljs";
 import { ZodError } from "zod";
 import { recalcWorkbook } from "./libreoffice.js";
-import { type ActiveConfig, getServiceConfig, loadActiveConfig, loadExtractionSchema, resolveWorkbookPath } from "./config.js";
+import { type ActiveConfig, getServiceConfig, loadActiveConfig, loadExtractionSchema, resolveWorkbookPath } from "@quotem4tic/core/config";
 
 function worksheet(workbook: ExcelJS.Workbook, name: string): ExcelJS.Worksheet {
   const sheet = workbook.getWorksheet(name);

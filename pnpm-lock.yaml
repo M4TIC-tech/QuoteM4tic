@@ -32,9 +32,6 @@ importers:
       '@quotem4tic/core':
         specifier: workspace:*
         version: link:../core
-      '@quotem4tic/mcp-server':
-        specifier: workspace:*
-        version: link:../mcp-server
       '@types/cors':
         specifier: 2.8.19
         version: 2.8.19

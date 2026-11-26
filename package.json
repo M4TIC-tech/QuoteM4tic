@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "pnpm -r run build",
-    "build:workbook": "node scripts/build-workbook.mjs",
+    "build:workbook": "node config/examples/cleaning/build-workbook.mjs",
     "dev:backend": "tsx packages/backend/src/index.ts",
     "dev:webapp": "pnpm --filter @quotem4tic/webapp dev"
   },

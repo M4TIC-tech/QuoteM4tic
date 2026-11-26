@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import ExcelJS from 'exceljs';
-import { checkAndUpdateVersion, prepareListinoVersioning } from '../packages/core/src/lib/listino-versioning.ts';
+import { checkAndUpdateVersion, prepareListinoVersioning } from '../../../packages/core/src/lib/listino-versioning.ts';
 
-const outputDirectory = new URL('../data/', import.meta.url);
-const outputFile = new URL('nitida.xlsx', outputDirectory);
+const outputDirectory = new URL('./', import.meta.url);
+const outputFile = new URL('workbook.xlsx', outputDirectory);
 
 function formatAvailability(sheet) {
   if (sheet.model.conditionalFormattings?.some(({ ref }) => ref === 'C2:G4')) return;

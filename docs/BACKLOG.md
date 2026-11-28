@@ -14,6 +14,7 @@ are not forgotten. Status values: `open`, `fixed`, `deferred`, `wontfix`.
 | F5 | rule closure | The `visitsPerWeekRule` vocabulary is closed at `"required" | "notApplicable"`. Adding a third rule value requires coordinated changes in TS (`calculate-quote.ts`, `render-quote.ts`), Excel (`Calcolo!C3`), and the extraction prompt. See G3 for the policy decision. | open | after 2nd vertical |
 | F6 | prompt path | The MCP server's `extract_request` prompt used to read `packages/mcp-server/prompts/extract.md`, duplicating `config/examples/cleaning/prompt.md`. Fixed in Task 4.4a. | fixed | Phase 4.4a |
 | F7 | dead code | `packages/mcp-server/src/paths.ts` had three exports; two (`getRepoRoot`, `getWorkbookPath`) became dead after Phase 3.2a. Also had a misleading name once `getArchivioPath` was deleted. | fixed | Phase 5.3 |
+| F8 | unused config | `active.json.documentTemplate` is a config field that no code reads today; the PDF renderer uses PDFKit directly (see `render-quote.ts`). Either consume the template in a future renderer (HTML→PDF via a headless browser or similar) or remove the field and the `document-template.html` file. | open | Phase 7 |
 
 ## Extensibility / future work
 

@@ -11,7 +11,7 @@ import { type ActiveConfig, getServiceConfig, loadActiveConfig, loadExtractionSc
 
 function worksheet(workbook: ExcelJS.Workbook, name: string): ExcelJS.Worksheet {
   const sheet = workbook.getWorksheet(name);
-  if (!sheet) throw new Error(`Foglio ${name} mancante nel workbook Nitida.`);
+  if (!sheet) throw new Error(`Foglio ${name} mancante nel workbook configurato.`);
   return sheet;
 }
 

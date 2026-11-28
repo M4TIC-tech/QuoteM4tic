@@ -37,6 +37,12 @@ export interface LlmConfig {
 export interface ActiveConfig {
   vertical: string;
   name: string;
+  branding: {
+    company: string;
+    tagline: string;
+    location: string;
+    documentTitle: string;
+  };
   workbookPath: string;
   documentTemplate: string;
   extractionPrompt: string;
@@ -115,6 +121,14 @@ export function getServiceConfig(
 ): ExtractionFieldValue | undefined {
   const serviceField = schema.fields.find((f) => f.name === "service");
   return serviceField?.values?.find((v) => v.code === code);
+}
+
+export function requireBranding(active: ActiveConfig): ActiveConfig["branding"] {
+  const b = active.branding;
+  if (!b || !b.company || !b.tagline || !b.location || !b.documentTitle) {
+    throw new Error("config/active.json: branding block incompleto (richiesti: company, tagline, location, documentTitle).");
+  }
+  return b;
 }
 
 export function requireSheets(active: ActiveConfig): ActiveConfig["sheets"] {

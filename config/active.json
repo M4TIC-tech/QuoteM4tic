@@ -1,6 +1,12 @@
 {
   "vertical": "cleaning",
   "name": "Cleaning Services (example)",
+  "branding": {
+    "company": "Cleaning Services (example)",
+    "tagline": "Pulizie professionali",
+    "location": "Bergamo",
+    "documentTitle": "Preventivo"
+  },
   "workbookPath": "examples/cleaning/workbook.xlsx",
   "documentTemplate": "examples/cleaning/document-template.html",
   "extractionPrompt": "examples/cleaning/prompt.md",

@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { RenderQuoteInput, type QuoteData, type RenderQuoteOutput } from "@quotem4tic/core";
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
-import { type ActiveConfig, type ExtractionFieldValue, getServiceConfig, loadActiveConfig, loadExtractionSchema, resolveOutputDirectory, resolveWorkbookPath } from "@quotem4tic/core/config";
+import { type ActiveConfig, type ExtractionFieldValue, getServiceConfig, loadActiveConfig, loadExtractionSchema, requireBranding, resolveOutputDirectory, resolveWorkbookPath } from "@quotem4tic/core/config";
 
 const amount = new Intl.NumberFormat("it-IT", {
   useGrouping: true,
@@ -46,7 +46,7 @@ function slugify(cliente: string): string {
     .replace(/-+/g, "-").slice(0, 72).replace(/^-|-$/g, "") || "cliente";
 }
 
-function drawQuote(document: PDFKit.PDFDocument, quote: QuoteData, cliente: string, date: string, ivaLabel: string, serviceConfig: ExtractionFieldValue): void {
+function drawQuote(document: PDFKit.PDFDocument, quote: QuoteData, cliente: string, date: string, ivaLabel: string, serviceConfig: ExtractionFieldValue, branding: ActiveConfig["branding"]): void {
   const left = 54;
   const right = document.page.width - left;
   const width = right - left;
@@ -56,10 +56,10 @@ function drawQuote(document: PDFKit.PDFDocument, quote: QuoteData, cliente: stri
   const bold = "Helvetica-Bold";
   const regular = "Helvetica";
 
-  document.font(bold).fontSize(24).fillColor(ink).text("Nitida Servizi srl", left, 62);
+  document.font(bold).fontSize(24).fillColor(ink).text(branding.company, left, 62);
   document.font(regular).fontSize(10).fillColor(muted)
-    .text("Pulizie professionali", left, 96)
-    .text("Bergamo", left, 112);
+    .text(branding.tagline, left, 96)
+    .text(branding.location, left, 112);
   document.lineWidth(0.7).strokeColor(line).moveTo(left, 139).lineTo(right, 139).stroke();
 
   document.font(bold).fontSize(14).fillColor(ink)
@@ -130,6 +130,7 @@ export async function renderQuote(input: RenderQuoteInput): Promise<RenderQuoteO
     const date = quoteData.data?.trim() || today;
     const fileDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today;
     const active = await loadActiveConfig();
+    const branding = requireBranding(active);
     const outputDir = resolveOutputDirectory(active);
     if (outputPath === undefined) mkdirSync(outputDir, { recursive: true });
     const pdfPath = outputPath === undefined
@@ -147,9 +148,9 @@ export async function renderQuote(input: RenderQuoteInput): Promise<RenderQuoteO
       size: "A4",
       layout: "portrait",
       margin: 48,
-      info: { Title: "Preventivo Nitida Servizi", Author: "Nitida Servizi srl" },
+      info: { Title: `${branding.documentTitle} ${branding.company}`, Author: branding.company },
     });
-    drawQuote(document, quoteData, cliente, date, ivaLabel, serviceConfig);
+    drawQuote(document, quoteData, cliente, date, ivaLabel, serviceConfig, branding);
     document.end();
 
     // Completa il PDF in memoria e crea il file in esclusiva per evitare sovrascritture.

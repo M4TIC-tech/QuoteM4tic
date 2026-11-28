@@ -57,8 +57,8 @@ export function createApp(mcp: QuoteMcpClient): Express {
     try {
       if (process.platform === "win32") {
         await launch("powershell.exe", [
-          "-NoProfile", "-NonInteractive", "-Command", "Start-Process -FilePath $env:NITIDA_WORKBOOK -ErrorAction Stop",
-        ], { env: { ...process.env, NITIDA_WORKBOOK: workbookPath }, windowsHide: true });
+          "-NoProfile", "-NonInteractive", "-Command", "Start-Process -FilePath $env:QUOTEM4TIC_WORKBOOK -ErrorAction Stop",
+        ], { env: { ...process.env, QUOTEM4TIC_WORKBOOK: workbookPath }, windowsHide: true });
       } else {
         await launch(process.platform === "darwin" ? "open" : "xdg-open", [workbookPath]);
       }

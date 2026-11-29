@@ -1,6 +1,5 @@
-Turn unstructured text into calculated documents. Uses Excel as the calculation engine, so the AI never does math.
-
----
+# QuoteM4tic 
+### Turn unstructured text into calculated documents. Uses Excel as the calculation engine, so the AI never does math.
 
 ## The problem
 
@@ -28,6 +27,11 @@ QuoteM4tic separates three jobs.
   Generating the PDF is a separate action.
 
 The LLM reads, Excel calculates, the human decides. The AI never computes prices, discounts, or totals. It only extracts fields.
+
+<p align="center">
+  <img src="docs/assets/Screenshots-01.jpg" alt="Extraction and confirmation" width="49%">
+  <img src="docs/assets/Screenshots-02.jpg" alt="Result and PDF" width="49%">
+</p>
 
 ## Quick start
 

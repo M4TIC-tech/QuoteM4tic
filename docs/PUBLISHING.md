@@ -21,7 +21,7 @@ Expected: all builds green, regression 7/7, template SHA-256
    ```powershell
    Select-String -Path packages/*/src/*.ts, packages/*/src/*.tsx -Pattern 'Nitida'
    Select-String -Path packages/*/src/*.ts -Pattern '"Uffici e negozi"|"Pulizia di fine lavori"'
-   Select-String -Path packages/*/src/*.ts -Pattern 'data/|data\'
+   Select-String -Path packages/*/src/*.ts -Pattern 'data/|data\\'
    ```
 
 All three should return no output.
